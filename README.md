@@ -131,7 +131,7 @@
 
 ## 【現案件】
 - 自治体連携DX推進支援プラットフォームの開発(2024年10月〜、随時更新）
-  - 担当：リードエンジニア
+  - 担当：リードエンジニア（PM兼任）
   - 言語：Ruby、Javascript、TypeScript, Python
   - FW/ライブラリ：Ruby on Rails、React
   - DB：MySQL
@@ -142,8 +142,8 @@
   - その他：Git、GitHub、Docker、GraphQL、Rollbar、Langfuse
   - コミュニケーション：Slack、Jira、Notion
   - 担当工程：要件定義、基本設計、詳細設計、実装、単体テスト、結合テスト、総合テスト、保守運用
-  - 工程/作業：要件整理からリリースまで開発をリード。見積もり・タスク配分・レビューを担い、Rails・GraphQLとReactで業務画面、Amazon TranscribeとAmazon Bedrockで音声の文字起こし・要約機能を実装。
-  - 開発手法：フルリモート
+  - 工程/作業：PMを兼任。エンジニア・SRE・QAと進捗や課題を共有し、作業の調整とリリース日程の管理を担う。Rails・GraphQLとReactで業務画面、Amazon TranscribeとAmazon Bedrockで音声の文字起こし・要約を実装。
+  - 開発手法：フルリモートで要件整理からリリースまで開発をリード。見積もり・タスク配分・コードレビューを担当。
   - チーム体制:PM、PdM、エンジニア、SRE、デザイナー、QA
 
 ## 【過去案件: フルタイム案件】
