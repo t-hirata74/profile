@@ -240,6 +240,8 @@ def parse_projects(text: str, *, side_job: bool = False) -> list[Project]:
             key, value = field[1].strip(), field[2]
             if not key or key in projects[-1].fields:
                 raise ValueError(f"案件項目名が空または重複しています: {key}")
+            if key == "工程/作業":
+                value = re.sub(r"<br\s*/?>", "\n", value, flags=re.IGNORECASE)
             projects[-1].fields[key] = value
         else:
             raise ValueError(f"未対応の案件の記述です: {line.strip()}")
