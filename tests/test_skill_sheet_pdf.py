@@ -11,7 +11,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from export_skill_sheet import ROOT, SECTIONS, parse_projects, project_phase_marks, read_sections
+from export_skill_sheet import ROOT, SECTIONS, parse_projects, project_phase_marks, read_sections, workbook_bytes
 from render_skill_sheet_pdf import (
     CONTENT_WIDTH, FONT_NAME, PAGE_HEIGHT, PAGE_WIDTH, balanced_pages,
     draw_page, paragraph, pdf_bytes,
@@ -61,6 +61,25 @@ class SkillSheetPDFTest(unittest.TestCase):
         saved = PdfReader(ROOT / "docs/skill-sheet.pdf")
         self.assertEqual([compact(p.extract_text()) for p in saved.pages],
                          [compact(p.extract_text()) for p in generated.pages])
+
+    def test_multiline_duties_preserve_line_breaks_in_excel_and_pdf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = excel_tests.ExportSkillSheetTest.fixture(directory)
+            path = root / "README.md"
+            duties = ["進捗を共有。", "機能を実装。", "コードレビューを担当。"]
+            path.write_text(path.read_text(encoding="utf-8").replace(
+                "工程/作業：設計、開発、単体テスト、結合テスト、障害対応",
+                "工程/作業：" + "<br>".join(duties), 1), encoding="utf-8")
+            book = excel_tests.open_sheet(workbook_bytes(root))
+            try:
+                expected = "≪担当業務≫\n" + "\n".join(duties) + "\n\n≪開発手法≫"
+                self.assertIn(expected, book.active["F15"].value)
+            finally:
+                book.close()
+            page = PdfReader(BytesIO(pdf_bytes(root))).pages[1]
+            lines = [line.strip() for line in page.extract_text().splitlines()]
+            first = lines.index(duties[0])
+            self.assertEqual(lines[first:first + len(duties)], duties)
 
     def test_portrait_a4_embedded_japanese_font_and_page_numbers(self):
         reader = PdfReader(BytesIO(self.generated))

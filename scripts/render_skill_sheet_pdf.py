@@ -106,7 +106,7 @@ def profile_flowables(sheet) -> list:
     return flowables
 
 
-def project_table(project: Project, number: int) -> Table:
+def project_table(project: Project, number: int, padding: float = 1) -> Table:
     fields = project.fields
     period = f"期間：{project.start} - {project.end}"
     if project.duration:
@@ -172,14 +172,27 @@ def project_table(project: Project, number: int) -> Table:
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 4),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 1),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+        ("TOPPADDING", (0, 0), (-1, -1), padding),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), padding),
         ("SPAN", (0, 1), (1, 1)),
         ("BACKGROUND", (0, 0), (-1, 0), DARK),
         ("BACKGROUND", (0, 1), (-1, 1), LIGHT),
         ("BACKGROUND", (0, 2), (0, -1), colors.HexColor("#F3F6FA")),
     ]))
     return table
+
+
+def project_page_tables(group: list[Project], first: int) -> list:
+    """通常の余白で収まらないページだけ、セルの上下余白を詰める。"""
+    for padding in (1, 0.5):
+        tables = []
+        for number, project in enumerate(group, first):
+            if tables:
+                tables.append(Spacer(1, 5))
+            tables.append(project_table(project, number, padding))
+        if sum(item.wrap(CONTENT_WIDTH, PAGE_HEIGHT)[1] for item in tables) <= CONTENT_TOP - CONTENT_BOTTOM:
+            break
+    return tables
 
 
 def draw_page(canvas: Canvas, title: str, flowables: list, number: int, total: int) -> None:
@@ -215,13 +228,9 @@ def pdf_bytes(root: Path = ROOT, font: Path | None = None) -> bytes:
     for label, is_side in (("メイン案件", False), ("副業案件", True)):
         groups = balanced_pages([project for project in entries if project.side_job == is_side])
         for index, group in enumerate(groups, 1):
-            tables = []
             first = number
-            for project in group:
-                if tables:
-                    tables.append(Spacer(1, 5))
-                tables.append(project_table(project, number))
-                number += 1
+            tables = project_page_tables(group, first)
+            number += len(group)
             title = f"{label} {index} / {len(groups)}　（No.{first}-{number - 1}・{len(group)}件）"
             pages.append((title, tables))
     raw = BytesIO()
