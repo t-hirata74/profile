@@ -55,8 +55,8 @@
 - SQL 10年
 - Ruby 8年
 - Java 5年
-- TypeScript 3年
-- Python 2年
+- TypeScript 4年
+- Python 4年
 - Kotlin 1年未満
 
 ### FW/ライブラリ
@@ -132,7 +132,7 @@
 ## 【現案件】
 - 自治体連携DX推進支援プラットフォームの開発(2024年10月〜、随時更新）
   - 担当：リードエンジニア（PM兼任）
-  - 言語：Ruby、Javascript、TypeScript, Python
+  - 言語：Ruby、Javascript、TypeScript、Python
   - FW/ライブラリ：Ruby on Rails、React
   - DB：MySQL
   - インフラ：AWS
